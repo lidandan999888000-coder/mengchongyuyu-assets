@@ -1,16 +1,45 @@
-# 3D 萌宠物语 — GPU 渲染验证原型
+# 暖心小狐狸：独立 3D 宠物养成项目
 
-此目录是独立的 3D 技术验证区，不覆盖现有 2D Godot 游戏与原始素材。
+本目录是独立 3D 开发分支，不覆盖原来的 2D 游戏工程。
 
-## 第一阶段目标
-- 用 Blender Python 自动生成一个风格化狐狸棚拍场景。
-- 在 Kaggle T4 x2 环境枚举 Cycles GPU 设备。
-- 分别用 GPU 0、GPU 1 和双 GPU 渲染，记录设备名与耗时。
-- 输出 `.blend` 工程、PNG 预览和 `gpu_render_report.json`。
+## 当前可玩版本（核心养成循环）
 
-## 重要边界
-Box 当前没有 NVIDIA GPU，也未安装 Blender；它负责工程、脚本和文件管理。Blender 渲染必须在真正分配到 T4 的 Kaggle 会话内执行。Kaggle 目前页面曾出现 Draft Session 启动，但保存草稿时报 `ConcurrencyViolation`，且公开 Logs 仍显示旧版本取消；因此尚未确认 GPU 设备可用。
+- 使用用户提供的真实 Fox.glb，保留模型自带骨骼与 idle / walk / attack / dead 四组动画。
+- 竖屏 720×1280 UI，适配触屏与鼠标。
+- 拖动旋转观察狐狸；轻触狐狸可直接抚摸。
+- 喂食：消耗 3 星币，恢复饱腹、心情、亲密度并增加成长。
+- 摸摸：增加心情、亲密度与少量成长。
+- 玩耍：消耗精力，增加心情、亲密度、成长，并获得少量星币。
+- 休息：恢复精力。
+- 饱腹、心情随在线时间缓慢下降；离线也会按时间衰减（最多计算 8 小时）。
+- 成长值达到 100、320、700 时触发三个成长阶段，带有光环颜色变化、粒子爆发和缩放反馈。
+- 本地 JSON 自动存档，定时保存，并在应用暂停/退出时保存。
 
-运行方式（在有 Blender + Kaggle GPU 的 Notebook 环境）：
-`blender -b --python fox_gpu_render_probe.py`
-[exit status 0]
+## 工程目录
+
+- game3d/：Godot 4.7.2 独立 3D 游戏项目。
+- blender/：Blender 自动化狐狸场景构建脚本。
+- renders/：Kaggle 双 T4 GPU 渲染结果。
+- reports/：GPU 配置与渲染报告。
+
+## 运行与测试
+
+使用 Godot 4.7.2 打开 game3d/project.godot。
+
+无界面导入检查：
+
+```bash
+godot --headless --editor --path game3d --quit
+```
+
+核心玩法冒烟测试：
+
+```bash
+godot --headless --path game3d --script res://tests/gameplay_smoke.gd
+```
+
+## 当前限制与后续开发
+
+当前四个阶段使用同一个已绑定骨骼的狐狸模型，通过阶段光环、比例反馈和成长状态体现阶段变化；尚未完成四套独立 3D 进化模型。原有 2D 素材中的四阶段角色不能直接当作 3D 模型使用，需要后续制作/转换为独立 3D 资源。
+
+当前版本是核心玩法开发版，尚未完成安卓 APK 导出、完整家园场景、食物道具模型、表情系统、更多骨骼动画、音效和最终性能优化。
