@@ -1,0 +1,116 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/pet_game.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/Fox.glb" id="2_fox"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.025, 0.045, 0.09, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.78, 0.92, 1)
+ambient_light_energy = 0.95
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.035, 0.095, 0.105, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="IslandMaterial"]
+albedo_color = Color(0.19, 0.34, 0.25, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="IslandEdgeMaterial"]
+albedo_color = Color(0.16, 0.105, 0.075, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="TrimMaterial"]
+albedo_color = Color(0.95, 0.66, 0.29, 1)
+metallic = 0.28
+roughness = 0.42
+emission_enabled = true
+emission = Color(0.35, 0.15, 0.035, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="ParticleProcessMaterial" id="EvolutionMaterial"]
+emission_shape = 1
+emission_sphere_radius = 0.8
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.8
+gravity = Vector3(0, 0.2, 0)
+scale_min = 0.035
+scale_max = 0.11
+color = Color(1, 0.78, 0.36, 0.95)
+
+[sub_resource type="PlaneMesh" id="Plane_floor"]
+size = Vector2(24, 24)
+
+[sub_resource type="CylinderMesh" id="IslandBaseMesh"]
+top_radius = 2.48
+bottom_radius = 2.58
+height = 0.24
+radial_segments = 64
+
+[sub_resource type="CylinderMesh" id="IslandTopMesh"]
+top_radius = 2.38
+bottom_radius = 2.38
+height = 0.12
+radial_segments = 64
+
+[node name="FoxPetGame" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -28, 0)
+light_energy = 1.55
+shadow_enabled = true
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+position = Vector3(-2.2, 2.5, 1.8)
+light_color = Color(0.55, 0.7, 1, 1)
+light_energy = 1.1
+omni_range = 7.0
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.31, 0)
+mesh = SubResource("Plane_floor")
+material_override = SubResource("GroundMaterial")
+
+[node name="IslandBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.18, 0)
+mesh = SubResource("IslandBaseMesh")
+material_override = SubResource("IslandEdgeMaterial")
+
+[node name="IslandTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.06, 0)
+mesh = SubResource("IslandTopMesh")
+material_override = SubResource("IslandMaterial")
+
+[node name="FoxPivot" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="FoxModel" parent="FoxPivot" instance=ExtResource("2_fox")]
+scale = Vector3(0.25, 0.25, 0.25)
+
+[node name="Aura" type="OmniLight3D" parent="FoxPivot"]
+position = Vector3(0, 1.2, 0)
+light_color = Color(1, 0.68, 0.35, 1)
+light_energy = 0.85
+omni_range = 3.0
+
+[node name="EvolutionParticles" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.8, 0)
+emitting = false
+amount = 80
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("EvolutionMaterial")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 1.55, 5.4)
+current = true
+fov = 42.0
